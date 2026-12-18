@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beschwerde 8.3">
+<title>Beschwerde v8.3</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#faf9f7; --fg:#1a1915; --muted:#5c5850; --faint:#8b867c;
+  --card:#fff; --line:#e6e2da;
+  --acc:#2563eb; --acc-bg:#eef4ff;
+  --k2:#0d9488; --k2-bg:#e6f7f5;
+  --k3:#b45309; --k3-bg:#fdf3e3;
+  --red:#dc2626;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#16150f; --fg:#f2efe8; --muted:#a8a296; --faint:#7a7568;
+  --card:#211f18; --line:#332f26;
+  --acc:#7ba5ff; --acc-bg:#16233f;
+  --k2:#5eead4; --k2-bg:#10302c;
+  --k3:#fcd34d; --k3-bg:#332708;
+  --red:#f87171;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 80px}
+h1{font-size:24px;margin:0 0 3px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+h2{font-size:18px;margin:26px 0 9px;letter-spacing:-.01em}
+h2:first-child{margin-top:4px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px;
+  flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{background:none;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:8px;
+  font:600 14px inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.tab:hover{color:var(--fg)} .tab.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.hidden{display:none}
+.ctrl{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:5px 12px;border-radius:18px;
+  font:600 13px inherit;cursor:pointer}
+.chip.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.lbl{font-size:13px;color:var(--faint)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;
+  border-left:4px solid var(--acc)}
+.card.k2{border-left-color:var(--k2)}
+.chead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+.cid{font:800 12.5px inherit;letter-spacing:.04em;background:var(--acc-bg);color:var(--acc);padding:3px 9px;border-radius:5px}
+.card.k2 .cid{background:var(--k2-bg);color:var(--k2)}
+.cde{font-weight:700;font-size:17px}
+.cru{font-size:15px;color:var(--muted)}
+.pos{font-size:12.5px;color:var(--faint);margin-bottom:10px}
+.pos b{color:var(--fg)}
+.last{font:800 11px inherit;letter-spacing:.05em;color:#fff;background:var(--red);padding:2px 7px;border-radius:4px}
+.pflicht{font:800 11px inherit;letter-spacing:.05em;color:var(--red);border:1px solid var(--red);padding:1px 6px;border-radius:4px}
+.rahmen{background:var(--bg);border-radius:9px;padding:13px 15px;margin-bottom:12px}
+.de{font-size:16px;line-height:1.55;white-space:pre-wrap}
+.ru{font-size:14.5px;color:var(--muted);margin-top:7px;white-space:pre-wrap}
+.slotmark{background:var(--k3-bg);color:var(--k3);padding:1px 6px;border-radius:4px;font-weight:600}
+.slots{border-top:1px dashed var(--line);padding-top:11px}
+.slot{padding:9px 0;border-bottom:1px dashed var(--line)}
+.slot:last-child{border-bottom:none}
+.snote{font-size:12px;color:var(--faint);margin-bottom:3px}
+.sde{font-size:15.5px}
+.sru{font-size:14px;color:var(--muted)}
+.grp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.gtitle{font:700 12.5px inherit;color:var(--k3);margin-bottom:4px}
+.mini{display:grid;grid-template-columns:1fr;gap:0}
+.mini .slot{padding:6px 0}
+.mini .sde{font-size:14.5px}
+.mini .sru{font-size:13px}
+.joker{font:800 10.5px inherit;letter-spacing:.06em;color:#fff;background:var(--acc);padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.falle{border-top:1px dashed var(--line);margin-top:11px;padding-top:11px}
+.ftitle{font:800 11px inherit;letter-spacing:.07em;color:var(--red);margin-bottom:5px}
+.ftext{font-size:14px;color:var(--muted)}
+.c1tags{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+.c1tag{font-size:11.5px;background:var(--k3-bg);color:var(--k3);padding:2px 8px;border-radius:12px}
+.drill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center}
+.dlab{font:700 11.5px inherit;letter-spacing:.09em;color:var(--faint);text-transform:uppercase;margin-bottom:12px}
+.dq{font-size:19px;font-style:italic;margin-bottom:6px}
+.dqru{font-size:15px;color:var(--muted);margin-bottom:18px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);
+  color:var(--fg);padding:12px 15px;border-radius:9px;margin-bottom:9px;font:15px inherit;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt.ok{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.opt.no{border-color:var(--red);color:var(--red)}
+.score{font-size:13px;color:var(--faint);margin:14px 0 10px}
+.btn{background:var(--card);border:1px solid var(--line);color:var(--fg);padding:9px 18px;
+  border-radius:9px;font:600 14px inherit;cursor:pointer;margin:0 3px}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14.5px}
+th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);
+  font-weight:700;padding:6px 9px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 9px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.k{font:800 12.5px inherit;background:var(--acc-bg);color:var(--acc);padding:2px 7px;border-radius:5px;display:inline-block;margin:1px 2px 1px 0}
+.k.b{background:var(--k2-bg);color:var(--k2)}
+.lead{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:15px 17px;margin:0 0 14px}
+.lead b{color:var(--acc)}
+.lead.warn{border-left-color:var(--red)} .lead.warn b{color:var(--red)}
+.hint{font-size:14px;color:var(--muted);margin:0 0 11px}
+.step{display:flex;gap:11px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:none}
+.step .n{flex:0 0 30px;color:var(--faint);font:700 12px inherit;padding-top:3px}
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.citem{padding:11px 0;border-bottom:1px dashed var(--line)}
+.citem:last-child{border-bottom:none}
+.form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px}
+.tbsp{padding:8px 0;border-bottom:1px dashed var(--line)}
+.tbsp:last-child{border-bottom:none}
+.notiz{font-size:13px;color:var(--faint);font-style:italic}
+.res{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:9px}
+.resblk{font-size:11.5px;color:var(--faint);margin-bottom:4px}
+.lt{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+.lt td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;width:52%}
+.lt td.r{width:48%;color:var(--muted);font-size:14px}
+.lt tr.bh td{background:var(--acc-bg);color:var(--acc);font:700 13px inherit;padding:7px 9px;border-bottom:none}
+.lt tr.bh.k2 td{background:var(--k2-bg);color:var(--k2)}
+.lt tr.fr td:first-child{font-weight:600}
+.lt td.sl{padding-left:14px}
+.lt td.cov{cursor:pointer;color:transparent!important;background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px);border-radius:6px}
+.lt td.cov *{visibility:hidden}
+.ver{font:700 12px inherit;background:var(--k3-bg);color:var(--k3);padding:2px 8px;border-radius:5px;vertical-align:3px}
+.kette{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.kette .kg{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13.5px}
+.kette .arr{color:var(--faint)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.toc .chip{min-width:42px;text-align:center}
+.card .cbody.hidden{display:none}
+.card .chead.clk{cursor:pointer}
+.card .chead.clk::after{content:"▾";margin-left:auto;color:var(--faint)}
+.card.open .chead.clk::after{content:"▴"}
+@media(max-width:560px){
+  .lt{font-size:14px} .lt td.r{font-size:13px}
+  .wrap{padding:16px 12px 60px} h1{font-size:21px}
+  .tab{padding:7px 12px;font-size:13px}
+  .card{padding:13px 14px} .de{font-size:15.5px} .drill{padding:16px}
+  .dq{font-size:17px} table{font-size:13.5px}
+  .lead,.cheat{padding:13px 14px}
+}
+
+:root{--pink:#db2777;--pink-bg:#fdf0f6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--pink:#f472b6;--pink-bg:#3a1428}}
+.tg{font:800 10px inherit;letter-spacing:.05em;padding:0 5px;border-radius:4px;margin-right:6px;vertical-align:1px;border:1px solid currentColor;white-space:nowrap}
+.tk{color:#fff;background:var(--pink);border-color:var(--pink)}
+.tm{color:var(--k2)} .tc{color:var(--k3)} .to{color:var(--faint)} .tn{color:var(--acc)}
+.slot.korr{background:var(--pink-bg);border-radius:8px;padding-left:8px;padding-right:8px}
+.lt tr.korr td{background:var(--pink-bg)}
+.chip.chk{border-color:var(--pink);color:var(--pink)} .chip.chk.on{background:var(--pink-bg)}
+.rbadge{font:800 10.5px inherit;letter-spacing:.06em;color:var(--k3);margin-bottom:5px}
+.recipe{display:flex;flex-wrap:wrap;gap:5px}
+.rc{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px 8px}
+.lead p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Beschwerde <span id="verTag" class="ver"></span></h1>
+<p class="sub">Ответ на жалобу · Deutsch-Test für den Beruf B2 · к каждой немецкой единице дан русский перевод</p>
+
+<div class="tabs">
+  <button class="tab on" data-t="lern">Учить · 2 колонки</button>
+  <button class="tab" data-t="muster">Образцы писем</button>
+  <button class="tab" data-t="start">Как это устроено</button>
+  <button class="tab" data-t="kartei">Картотека</button>
+  <button class="tab" data-t="d1">Дрилл: шеф → блок</button>
+  <button class="tab" data-t="d2">Дрилл: рус → нем</button>
+  <button class="tab" data-t="cheat">Шпаргалка</button>
+</div>
+
+<section id="lern">
+  <div class="ctrl"><span class="lbl">Что:</span>
+    <button class="chip on" data-v="joker">письмо-джокер</button>
+    <button class="chip" data-v="kern">ядро</button>
+    <button class="chip" data-v="alle">всё</button>
+    <button class="chip" data-v="nurjoker">только джокеры</button></div>
+  <div class="ctrl"><span class="lbl">Закрыть:</span>
+    <button class="chip on" data-h="none">ничего</button>
+    <button class="chip" data-h="ru">русский</button>
+    <button class="chip" data-h="de">немецкий</button>
+    <span class="lbl">· нажми на закрытую клетку — откроется</span></div>
+  <div class="ctrl"><span class="lbl">Блок:</span><span class="toc" id="lernToc" style="margin:0"></span></div>
+  <p class="hint" id="lernHint"></p>
+  <div id="lernBody"></div>
+</section>
+
+<section id="muster" class="hidden">
+  <p class="hint">9 частых заданий экзамена (статистика с 09.2026). Прочёл записку → нашёл похожее письмо → меняешь только то, что в записке другое. Номер слева — блок.</p>
+  <div class="ctrl" id="musterChips"></div>
+  <div id="musterHead"></div>
+  <div class="ctrl"><span class="lbl">Закрыть:</span>
+    <button class="chip on" data-mh="none">ничего</button>
+    <button class="chip" data-mh="ru">русский</button>
+    <button class="chip" data-mh="de">немецкий</button></div>
+  <div id="musterBody"></div>
+</section>
+
+<section id="start" class="hidden">
+  <div class="lead">
+    <p><b>Письмо собирается из готовых предложений. Сочинять на экзамене ничего не надо.</b></p>
+    <p class="hint">Блок — выученное предложение. В некоторых есть дырка <span class="slotmark">[X]</span>. Почти в каждой дырке есть <span class="joker">ДЖОКЕР</span> — вариант, который подходит к любой ситуации. А если шеф в записке сам диктует, что написать, — его слова вставляются в дырку.</p>
+  </div>
+
+  <h2>Три правила</h2>
+  <div class="cheat">
+    <div class="step"><div class="n">1</div><div><b>Не знаешь, что вставить — джокер.</b> Менее точно, зато без ошибок.</div></div>
+    <div class="step"><div class="n">2</div><div><b>Шеф продиктовал — бери его слова.</b> Его глагол — в конец, существительное — в Akkusativ после каркаса.</div></div>
+    <div class="step"><div class="n">3</div><div><b>Порядок блоков — цепочка.</b> Каждый блок цепляется за предыдущий. Можно менять местами только 5 ↔ 6; блок 7 — после 6 или после 9. Номер блока — это его имя: место в письме написано на каждой карточке.</div></div>
+  </div>
+
+  <h2>Цепочка письма</h2>
+  <div class="cheat" id="ketteStart"></div>
+
+  <h2>Порядок письма</h2>
+  <div class="cheat" id="orderStart"></div>
+  <p class="hint">Синие — ядро, учить первым. Зелёные — второй круг: только если шеф просит или ситуация требует. <b>Блок 11 — всегда последний</b>, после него только подпись.</p>
+
+  <h2>9 частых заданий — какие блоки</h2>
+  <p class="hint">Прочёл записку → нашёл похожее задание → взял его набор блоков. Готовые письма — во вкладке «Образцы писем».</p>
+  <div id="szenStart"></div>
+
+  <h2>Метки</h2>
+  <div class="cheat" id="tagLegend"></div>
+
+  <div class="lead warn" style="margin-top:18px">
+    <p><b id="verNote"></b></p>
+    <p class="hint">Новое в v8.3: блок 4 — косяк персонала: только «menschliches Versagen», виноват клиент: только «falsche Bedienung» (обе без артикля) · образцы Umzug, Reinigung, Drucker переписаны · на корректора — одна строка (Abstimmungsfehler). Из v8.2: «die Kosten weiterhin von Ihnen zu tragen sind» · «nicht bis Montag». Из v8.1: Bedauern стал блоком 4.2 и стоит после 4 · блок 10 «noch [срок от шефа] zu warten» · письмо Spülmaschine «am Mittwoch» · перевод 9 писем.</p>
+  </div>
+</section>
+
+<section id="kartei" class="hidden">
+  <div class="ctrl"><span class="lbl">Показать:</span><span id="kreisFilter"></span>
+    <button class="chip" id="openAll">раскрыть все</button><button class="chip" id="closeAll">свернуть все</button></div>
+  <div class="toc" id="kToc"></div>
+  <div id="cards"></div>
+</section>
+
+<section id="d1" class="hidden">
+  <div class="drill">
+    <div class="dlab">Записка шефа требует…</div>
+    <div class="dq" id="d1q"></div>
+    <div class="dqru" id="d1qru"></div>
+    <div id="d1opts"></div>
+    <div class="score" id="d1score"></div>
+    <button class="btn" id="d1reset">Начать заново</button>
+  </div>
+</section>
+
+<section id="d2" class="hidden">
+  <div class="ctrl"><span class="lbl">Блок:</span><span class="toc" id="d2Toc" style="margin:0"></span></div>
+  <div class="drill">
+    <div class="dlab">Вспомни по-немецки</div>
+    <div class="dq" id="d2ru"></div>
+    <div class="de" id="d2de" style="margin:16px 0;min-height:24px"></div>
+    <div class="score" id="d2pos"></div>
+    <button class="btn" id="d2show">Показать</button>
+    <button class="btn" id="d2next">Дальше</button>
+  </div>
+</section>
+
+<section id="cheat" class="hidden">
+  <h2>Каркасы по порядку</h2>
+  <div class="cheat" id="cheatBody"></div>
+  <div id="cheatCards"></div>
+</section>
+
+</div>
+
+<script src="beschwerde_data.js?v=8.3"></script>
+<script>
+/* ===== Переходник: те же данные, что у сборки Gemini (window.BA_DATA) → вид Claude ===== */
+const D = window.BA_DATA;
+const DATA_VERSION = String(D.meta.version).replace(/^v/,'');
+const KREIS2 = new Set(['4.1','4.2','7','10']);
+const allItems = b => (b.items||[]).concat(...(b.subgroups||[]).map(s=>s.items));
+const BLOECKE = D.blocks.map(b=>({
+  id:b.id, kreis:KREIS2.has(b.id)?2:1, de:b.name, ru:b.ruName,
+  rahmen: b.frame ? {de:b.frame.de, ru:b.frame.ru, badge:b.frame.badge||''} : null,
+  slots: b.items||[], gruppen:(b.subgroups||[]).map(s=>({titel:s.title, items:s.items})),
+  falle:b.rule||'', letzter:b.id==='11', all:allItems(b)
+}));
+const REIHENFOLGE = BLOECKE.map(b=>b.id);
+const has = (s,t) => (s.tags||[]).includes(t);
+
+/* Письмо-джокер: каркасы + джокеры (блоки 1, 2, 3, 4, 6, 8, 11) */
+function jokerLetter(){
+  const B = id => BLOECKE.find(b=>b.id===id);
+  const J = (id, pred) => B(id).all.find(pred || (s=>has(s,'joker')));
+  const cut = s => s.replace(/\.\s*$/,'');
+  const out = [];
+  ['1','2','3'].forEach(id=>{ const s=J(id); out.push({id, de:s.de, ru:s.ru}); });
+  out.push({id:'4', de:B('4').rahmen.de.replace('[X]', J('4').de), ru:'Это объясняется внутренней ошибкой.'});
+  const when = J('6', s=>has(s,'joker') && !/\.$/.test(s.de));
+  const act = J('6', s=>has(s,'joker') && /\.$/.test(s.de));
+  out.push({id:'6', de:B('6').rahmen.de.replace('[действие]', cut(act.de).replace('[когда]', when.de)),
+            ru:'Разумеется, мы примем меры: все пункты, на которые Вы указали, будут незамедлительно / немедленно (бесплатно) выполнены.'});
+  out.push({id:'8', de:B('8').rahmen.de.replace('[X]', cut(J('8').de)),
+            ru:'Во избежание подобных инцидентов каждый заказ в будущем будет дополнительно проверяться.'});
+  B('11').all.filter(s=>!/Stornierung/.test(s.de)).forEach(s=>out.push({id:'11', de:s.de, ru:s.ru}));
+  return out;
+}
+
+/* Письма экзамена: делим на предложения, номер блока — по началу предложения */
+const TAGR = [[/^Sehr geehrte/,'1'],[/^Ihre (Beschwerde|Anfrage)/,'2'],[/^Wir verstehen/,'3'],[/^Dies ist auf/,'4'],
+  [/^Für den Schaden/,'4.1'],[/^Die fehlende Rückmeldung/,'4.2'],[/^Wir möchten Sie jedoch/,'5'],
+  [/^(Selbstverständlich|Alle beanstandeten|Ein Ersatz|Die fehlenden Artikel|Der Betrag|Das Gerät|Das Problem|Ihre Forderungen)/,'6'],
+  [/^Sollte Ihnen/,'7'],[/^Zur Vermeidung/,'8'],[/^Gerne bieten/,'9'],[/^(Wir möchten Sie außerdem|Wir bitten um)/,'10'],
+  [/^(Wir hoffen|Unsere Kunden|Bei Rückfragen|Mit freundlichen)/,'11']];
+function sentences(txt){
+  const out=[];
+  txt.split('\n').forEach(line=>{
+    if(/^\[(Vorname|Имя)/.test(line) && out.length){ out[out.length-1]+='\n'+line; return; }
+    let cur='';
+    for(let i=0;i<line.length;i++){
+      cur+=line[i];
+      if('.!?'.includes(line[i]) && line[i+1]===' ' && !/\d/.test(line[i-1]||'')){ out.push(cur.trim()); cur=''; i++; }
+    }
+    if(cur.trim()) out.push(cur.trim());
+  });
+  return out;
+}
+const MUSTER = [{id:'J', kurz:'джокер', titel:'Письмо из одних джокеров',
+  ru:'выучить ПЕРВЫМ — подходит к любому заданию, где виноваты мы, даже если в записке ничего не понял. Блок 9 (компенсация) — только если шеф просит.',
+  saetze:jokerLetter()}].concat(D.exams2026.map((e,n)=>{
+  const de=sentences(e.sample), ru=sentences(e.sampleRu||'');
+  return {id:String(n+1), kurz:(n+1)+' '+e.name.replace(/^\d+\.\s*/,'').split(' (')[0].split(' /')[0],
+    titel:e.name, ru:e.risk, pct:e.pct, count:e.count, recipe:e.recipe||[], traps:e.traps||'', sample:e.sample,
+    saetze:de.map((s,i)=>({id:(TAGR.find(r=>r[0].test(s))||[0,'?'])[1], de:s, ru:ru[i]||''}))};
+}));
+
+/* Цепочка */
+const KETTE = [
+ {schritt:'Получили жалобу', bloecke:['1','2'], link:''},
+ {schritt:'Извиняемся', bloecke:['3'], link:''},
+ {schritt:'Объясняем, почему так вышло', bloecke:['4','4.1','4.2'], link:'«Dies» → то, за что извинились в блоке 3 · 4.2 «Die fehlende Rückmeldung …» — только ПОСЛЕ 4, иначе «Dies» укажет на молчание'},
+ {schritt:'«НО» от шефа', bloecke:['5'], link:'«jedoch» — «однако»: ограничение после объяснения · можно поставить и после 6 (5 ↔ 6)'},
+ {schritt:'Что делаем и когда', bloecke:['6','7'], link:'«Selbstverständlich» — «разумеется» · «Sollte Ihnen dieser Vorschlag …» — если решение не подойдёт (после 6 или после 9)'},
+ {schritt:'Чтобы не повторилось', bloecke:['8'], link:'«solcher Vorfälle» → всё, что выше · НЕ ставим, если виноват клиент или 3-я сторона'},
+ {schritt:'Компенсация — только если шеф даёт', bloecke:['9'], link:'«Gerne bieten wir Ihnen … an» — от себя скидку не предлагаем'},
+ {schritt:'Поручение шефа клиенту', bloecke:['10'], link:'«außerdem» — «кроме того»: любая просьба к клиенту одной рамкой'},
+ {schritt:'Надежда + всегда в распоряжении', bloecke:['11'], link:'«trotz dieses Vorfalls» → всё письмо'}
+];
+
+/* Дрилл «шеф → блок»: формулировки из записок шефа */
+const TRIGGER = [
+ ['sich entschuldigen','извиниться','3'],
+ ['das Bedauern zum Ausdruck bringen','выразить сожаление (это и есть извинение — блок 3)','3'],
+ ['einräumen, dass der Kunde früher hätte informiert werden müssen','признать, что клиента надо было проинформировать раньше (молчание)','4.2'],
+ ['die Ursache nennen / erklären, wie es dazu kam','назвать причину, объяснить, как так вышло','4'],
+ ['Gründe seitens des Herstellers erläutern','объяснить причины со стороны производителя','4'],
+ ['erklären, dass der Lieferant / Paketdienst den Fehler gemacht hat','объяснить, что ошибся поставщик / служба доставки','4'],
+ ['über eine IT-Störung informieren','сообщить о сбое IT','4'],
+ ['Verantwortung für die Schäden übernehmen','взять ответственность за ущерб','4.1'],
+ ['mitteilen, dass die Forderungen geprüft werden','сообщить, что требования проверяются (строка в блоке 6)','6'],
+ ['die Forderung ablehnen','отклонить требование','5'],
+ ['erklären, dass die Verantwortung nicht bei uns liegt','объяснить, что ответственность не на нас','5'],
+ ['darauf hinweisen, dass dies außerhalb der Vereinbarung liegt','указать, что это вне договорённости','5'],
+ ['mitteilen, dass der Wunschtermin nicht machbar ist','сообщить, что желаемый срок невозможен','5'],
+ ['darauf hinweisen, dass weitere Leistungen kostenpflichtig sind','предупредить, что дальнейшие услуги платные','5'],
+ ['Kosten der Überprüfung trägt der Kunde','расходы на проверку несёт клиент','5'],
+ ['versichern, dass alles korrigiert wird','заверить, что всё будет исправлено','6'],
+ ['Ersatz zusenden / fehlende Ware nachliefern','выслать замену, допоставить недостающее','6'],
+ ['die Rechnung korrigieren / den Betrag erstatten','исправить счёт, вернуть деньги','6'],
+ ['mitteilen, dass das Problem bereits behoben ist','сообщить, что проблема уже устранена','6'],
+ ['einen Termin nennen / Lieferung bis …','назвать срок, доставка до …','6'],
+ ['um Rückmeldung bitten, falls der Termin / die Lösung nicht passt','попросить ответ, если дата / решение не подходит','7'],
+ ['eine Entschädigung / Wiedergutmachung anbieten','предложить компенсацию','9'],
+ ['einen Preisnachlass / Gutschein gewähren','предоставить скидку / ваучер','9'],
+ ['ein vergleichbares Modell anbieten','предложить сопоставимую модель','9'],
+ ['die nächste Lieferung kostenfrei anbieten','предложить бесплатную следующую доставку','9'],
+ ['Techniker kostenfrei zur Einweisung schicken','прислать техника для бесплатного инструктажа','9'],
+ ['zusichern, dass sich der Vorfall nicht wiederholt','заверить, что случай не повторится','8'],
+ ['Maßnahmen zur künftigen Vermeidung mitteilen','сообщить меры по предотвращению','8'],
+ ['Fotos / einen Schadensbericht anfordern','запросить фото, акт о повреждении','10'],
+ ['Zustimmung einholen / Rückmeldung erbitten','получить согласие, попросить ответ','10'],
+ ['den Kunden bitten, … zu …','шеф: «пусть клиент сделает …» — любое поручение клиенту (Wir möchten Sie außerdem bitten, … zu …)','10'],
+ ['um Geduld bitten / bis nächste Woche warten','попросить подождать (noch [срок от шефа] zu warten)','10'],
+ ['die alte Rechnung nicht bezahlen','пусть клиент не оплачивает старый счёт','10'],
+ ['die langjährige Geschäftsbeziehung betonen','подчеркнуть многолетние деловые отношения (финал: … auch weiterhin unser treuer Kunde bleiben)','11'],
+ ['den Kunden halten / Kündigung verhindern','удержать клиента, не допустить расторжения','11'],
+ ['überzeugen, den Auftrag nicht zu stornieren','уговорить не отменять заказ (финал: von einer Stornierung absehen)','11']
+].map(([de,ru,blk])=>({de,ru,blk}));
+
+/* ===== Интерфейс (вид v7.1) ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const mark = s => esc(s).replace(/\[([^\]]+)\]/g,'<span class="slotmark">$1</span>');
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const BY = Object.fromEntries(BLOECKE.map(b=>[b.id,b]));
+const POS = id => REIHENFOLGE.indexOf(id);
+const N = REIHENFOLGE.length;
+const kCls = id => (BY[id] && BY[id].kreis===2) ? 'b' : '';
+const wc = s => s.replace(/\[[^\]]*\]/g,'X').split(/\s+/).filter(w=>/[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
+
+const TAGS = {joker:['ДЖОКЕР','joker'], korr:['КОРРЕКТОРУ','tg tk'], memorized:['ВЫУЧЕНО','tg tm'], c1:['C1','tg tc'],
+  optional:['ОПЦ.','tg to'], alt:['АЛЬТ.','tg to'], new:['НОВОЕ','tg tn']};
+const badges = (s, only) => (s.tags||[]).filter(t=>TAGS[t] && (!only || only.includes(t))).map(t=>`<span class="${TAGS[t][1]}">${TAGS[t][0]}</span>`).join('');
+
+const SECS=['lern','muster','start','kartei','d1','d2','cheat'];
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  SECS.forEach(s=>$('#'+s).classList.toggle('hidden', s!==b.dataset.t));
+  window.scrollTo(0,0);
+});
+
+function posLine(b){
+  const i=POS(b.id);
+  if(b.letzter) return `<div class="pos"><span class="last">ВСЕГДА ПОСЛЕДНИЙ</span> · после него только подпись</div>`;
+  if(b.kreis===2) return `<div class="pos">Место <b>${i+1}</b> из ${N} · ставится <b>после блока ${REIHENFOLGE[i-1]}</b>, перед блоком ${REIHENFOLGE[i+1]} — если нужен</div>`;
+  return `<div class="pos">Место <b>${i+1}</b> из ${N} в письме</div>`;
+}
+
+/* ---------- КАРТОТЕКА ---------- */
+let kSel='alle';
+const nK=k=>BLOECKE.filter(b=>b.kreis===k).length;
+const nKorr=BLOECKE.filter(b=>b.all.some(s=>has(s,'korr'))).length;
+const KREISE=[['alle','всё — '+N],['1','ядро — '+nK(1)],['2','второй круг — '+nK(2)],['korr','корректору — '+nKorr]];
+function buildFilter(){
+  $('#kreisFilter').innerHTML = KREISE.map(([k,n])=>`<button class="chip ${k===kSel?'on':''} ${k==='korr'?'chk':''}" data-k="${k}">${n}</button>`).join(' ');
+  $('#kreisFilter').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{kSel=c.dataset.k;buildFilter();renderCards();});
+}
+const one = s=>`<div class="slot ${has(s,'korr')?'korr':''}">${(s.when||badges(s))?`<div class="snote">${badges(s)}${esc(s.when||'')}</div>`:''}
+  <div class="sde">${mark(s.de)}</div><div class="sru">${mark(s.ru)}</div></div>`;
+function renderCards(){
+  const list = REIHENFOLGE.map(id=>BY[id]).filter(b=> kSel==='alle' || (kSel==='korr' ? b.all.some(s=>has(s,'korr')) : String(b.kreis)===kSel));
+  $('#cards').innerHTML = list.map(b=>{
+    const slots=(b.slots||[]).map(one).join('');
+    const gr=(b.gruppen||[]).map(g=>`<div class="grp"><div class="gtitle">${esc(g.titel)}</div><div class="mini">${g.items.map(one).join('')}</div></div>`).join('');
+    return `<div class="card ${b.kreis===2?'k2':''}" id="card-${b.id.replace('.','_')}">
+      <div class="chead clk" data-c="${b.id}"><span class="cid">${b.id}</span><span class="cde">${esc(b.de)}</span><span class="cru">${esc(b.ru)}</span></div>
+      <div class="cbody hidden">${posLine(b)}
+      ${b.rahmen?`<div class="rahmen">${b.rahmen.badge?`<div class="rbadge">${esc(b.rahmen.badge)}</div>`:''}<div class="de">${mark(b.rahmen.de)}</div><div class="ru">${mark(b.rahmen.ru)}</div></div>`:''}
+      ${slots?`<div class="slots">${slots}</div>`:''}${gr}
+      ${b.falle?`<div class="falle"><div class="ftitle">ПРАВИЛО</div><div class="ftext">${esc(b.falle)}</div></div>`:''}
+    </div></div>`;
+  }).join('');
+  $('#kToc').innerHTML = list.map(b=>`<button class="chip" data-o="${b.id}">${b.id}</button>`).join('');
+  $('#kToc').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ const card=$('#card-'+c.dataset.o.replace('.','_')); setOpen(card,true); card.scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.querySelectorAll('#cards .chead.clk').forEach(h=>h.onclick=()=>{ const card=h.parentNode; setOpen(card,!card.classList.contains('open')); });
+  if(kSel==='korr') document.querySelectorAll('#cards .card').forEach(c=>setOpen(c,true));
+}
+function setOpen(card,on){ card.classList.toggle('open',on); card.querySelector('.cbody').classList.toggle('hidden',!on); }
+$('#openAll').onclick=()=>document.querySelectorAll('#cards .card').forEach(c=>setOpen(c,true));
+$('#closeAll').onclick=()=>document.querySelectorAll('#cards .card').forEach(c=>setOpen(c,false));
+
+/* ---------- ДРИЛЛ 1 ---------- */
+let q1=[], i1=0, ok1=0;
+function start1(){ q1=shuffle(TRIGGER.slice()); i1=0; ok1=0; show1(); }
+function show1(){
+  if(i1>=q1.length){ $('#d1q').textContent='Прогон закончен'; $('#d1qru').textContent=`Правильно ${ok1} из ${q1.length}`; $('#d1opts').innerHTML=''; $('#d1score').textContent=''; return; }
+  const t=q1[i1];
+  $('#d1q').textContent='„'+t.de+'"'; $('#d1qru').textContent=t.ru;
+  const opts = shuffle([BY[t.blk], ...shuffle(BLOECKE.filter(b=>b.id!==t.blk)).slice(0,3)]);
+  $('#d1opts').innerHTML = opts.map(o=>`<button class="opt" data-id="${o.id}">${o.id} · ${esc(o.ru)}</button>`).join('');
+  $('#d1score').textContent = `${i1+1} / ${q1.length} · правильно ${ok1}`;
+  $('#d1opts').querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+    const right = btn.dataset.id===t.blk; if(right) ok1++;
+    $('#d1opts').querySelectorAll('.opt').forEach(x=>{ if(x.dataset.id===t.blk) x.classList.add('ok'); else if(x===btn) x.classList.add('no'); x.onclick=null; });
+    setTimeout(()=>{ i1++; show1(); }, right?550:1600);
+  });
+}
+$('#d1reset').onclick=start1;
+
+/* ---------- ДРИЛЛ 2 ---------- */
+let q2=[], i2=0, d2Blk='alle';
+function build2(){
+  const out=[];
+  BLOECKE.filter(b=>d2Blk==='alle'||b.id===d2Blk).forEach(b=>{
+    if(b.rahmen) out.push({ru:b.rahmen.ru, de:b.rahmen.de, tag:b.id+' · каркас'});
+    (b.slots||[]).forEach(s=>out.push({ru:s.ru, de:s.de, tag:b.id+(b.rahmen?' · вставка':'')+(has(s,'joker')?' · джокер':'')}));
+    (b.gruppen||[]).forEach(g=>g.items.forEach(s=>out.push({ru:s.ru, de:s.de, tag:b.id+' · '+g.titel.replace(/\s*\(.*$/,'').toLowerCase()+(has(s,'joker')?' · джокер':'')})));
+  });
+  return out;
+}
+function start2(){
+  $('#d2Toc').innerHTML = ['alle',...REIHENFOLGE].map(id=>`<button class="chip ${id===d2Blk?'on':''}" data-b="${id}">${id==='alle'?'все':id}</button>`).join('');
+  $('#d2Toc').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ d2Blk=c.dataset.b; start2(); });
+  q2=shuffle(build2()); i2=0; show2();
+}
+function show2(){ if(i2>=q2.length){ i2=0; q2=shuffle(q2); } const c=q2[i2];
+  $('#d2ru').innerHTML=mark(c.ru); $('#d2de').innerHTML=''; $('#d2pos').textContent=`${i2+1} / ${q2.length} · ${c.tag}`; }
+$('#d2show').onclick=()=>{ $('#d2de').innerHTML=mark(q2[i2].de); };
+$('#d2next').onclick=()=>{ i2++; show2(); };
+
+/* ---------- ШПАРГАЛКА ---------- */
+function renderCheat(){
+  $('#cheatBody').innerHTML = REIHENFOLGE.map((id,n)=>{ const b=BY[id];
+    const lines = b.rahmen ? [b.rahmen] : b.all.filter(s=>has(s,'joker')||has(s,'memorized')||has(s,'optional'));
+    return `<div class="citem"><div class="chead"><span class="cid" style="${b.kreis===2?'background:var(--k2-bg);color:var(--k2)':''}">${b.id}</span>
+      <span class="cde">${esc(b.de)}</span><span class="cru">${esc(b.ru)}</span>
+      ${b.letzter?'<span class="last">ПОСЛЕДНИЙ</span>':''}</div>
+      <div class="pos">место ${n+1}${b.kreis===2?' · если нужен':''}</div>
+      ${lines.map(l=>`<div class="de">${mark(l.de)}</div><div class="ru" style="margin:2px 0 6px">${mark(l.ru)}</div>`).join('')}</div>`;
+  }).join('');
+  const COL={blue:'var(--acc)',amber:'var(--k3)',red:'var(--red)',green:'var(--k2)',pink:'var(--pink)'};
+  $('#cheatCards').innerHTML = (D.cheatsheet||[]).map(c=>`<h2>${esc(c.title)}</h2><div class="cheat" style="border-left:4px solid ${COL[c.color]||'var(--acc)'}">
+    ${c.points.map((p,i)=>`<div class="step"><div class="n">${i+1}</div><div>${esc(p)}</div></div>`).join('')}</div>`).join('');
+}
+function orderHTML(){
+  return REIHENFOLGE.map((id,n)=>{ const b=BY[id];
+    return `<div class="step"><div class="n">${n+1}</div><div><span class="k ${kCls(id)}">${id}</span> <b>${esc(b.de)}</b> <span style="color:var(--muted)">· ${esc(b.ru)}</span>${b.letzter?' <span class="last">ПОСЛЕДНИЙ</span>':''}</div></div>`;
+  }).join('');
+}
+function ketteHTML(){
+  return KETTE.map((k,n)=>`<div class="step"><div class="n">${n+1}</div><div><b>${esc(k.schritt)}</b> ${k.bloecke.map(id=>`<span class="k ${kCls(id)}">${id}</span>`).join(' ')}${k.link?`<div class="ftext">${esc(k.link)}</div>`:''}</div></div>`).join('');
+}
+function szenHTML(){
+  return MUSTER.filter(m=>m.id!=='J').map(m=>`<div class="form"><div class="chead"><span class="cde">${esc(m.titel)}</span><span class="cru">${m.pct} % · ${m.count} заданий</span></div>
+    <div class="ftext" style="margin-bottom:6px">${esc(m.ru)}</div>
+    <div class="recipe">${m.recipe.map(r=>`<span class="rc">${esc(r)}</span>`).join('')}</div></div>`).join('');
+}
+function legendHTML(){
+  const L=[['joker','подходит почти всегда — не знаешь, что вставить, бери его'],['korr','строка новая или спорная — показать корректору'],
+    ['memorized','уже сидит в голове — не трогаем'],['c1','C1-вариант, на выбор'],['optional','по ситуации, можно выкинуть'],['alt','альтернатива к строке выше'],['new','новая строка в v8']];
+  return L.map(([t,txt])=>`<div class="step"><div class="n"></div><div><span class="${TAGS[t][1]}">${TAGS[t][0]}</span> ${esc(txt)}</div></div>`).join('')+
+    `<div class="step"><div class="n"></div><div><span class="slotmark">[X]</span> дырка — сюда вставка или слова шефа</div></div>`;
+}
+
+/* ---------- УЧИТЬ: две колонки ---------- */
+let lView='joker', lHide='none', lBlk='alle';
+const cell=(h,cls)=>`<td class="${cls||''}">${h}</td>`;
+const LB=['joker','korr'];
+function rowsFor(b, onlyJ){
+  let h=`<tr class="bh ${b.kreis===2?'k2':''}"><td colspan="2">${b.id} · ${esc(b.de)} — ${esc(b.ru)}${b.kreis===2?' · если нужен':''}${b.letzter?' · ВСЕГДА ПОСЛЕДНИЙ':''}</td></tr>`;
+  if(b.rahmen) h+=`<tr class="fr">${cell(mark(b.rahmen.de),'de')}${cell(mark(b.rahmen.ru),'r ru')}</tr>`;
+  const pick = it => { const j=it.filter(s=>has(s,'joker')); return (onlyJ && (j.length || b.rahmen)) ? j : it; };
+  const row = s => `<tr class="${has(s,'korr')?'korr':''}">${cell(badges(s,LB)+(has(s,'joker')||has(s,'korr')||!b.rahmen?'':'– ')+mark(s.de),'de'+(b.rahmen?' sl':''))}${cell(mark(s.ru),'r ru')}</tr>`;
+  pick(b.slots||[]).forEach(s=>h+=row(s));
+  (b.gruppen||[]).forEach(g=>{ const it=pick(g.items); if(!it.length) return;
+    h+=`<tr><td colspan="2" class="sl"><span class="gtitle">${esc(g.titel)}</span></td></tr>`;
+    it.forEach(s=>h+=row(s)); });
+  return h;
+}
+function renderLern(){
+  let h='';
+  $('#lernToc').innerHTML = ['alle',...REIHENFOLGE].map(id=>`<button class="chip ${id===lBlk?'on':''}" data-b="${id}">${id==='alle'?'все':id}</button>`).join('');
+  $('#lernToc').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ lBlk=c.dataset.b; if(lBlk!=='alle' && lView==='joker'){ lView='alle'; document.querySelectorAll('#lern [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v==='alle')); } renderLern(); });
+  if(lBlk!=='alle' && lView!=='joker'){
+    $('#lernHint').textContent='Только блок '+lBlk+'. Нажми «все», чтобы вернуть весь список.';
+    $('#lernBody').innerHTML='<table class="lt">'+rowsFor(BY[lBlk], lView==='nurjoker')+'</table>'; applyHide(); return;
+  }
+  if(lView==='joker'){
+    const m=MUSTER[0];
+    $('#lernHint').innerHTML='<b>Выучить первым.</b> 7 блоков из каркасов и джокеров — подходят к ЛЮБОМУ заданию, где виноваты мы, даже если в записке ничего не понял. Остальное — замены к этим строкам.';
+    h='<table class="lt">'+m.saetze.map(x=>`<tr>${cell(`<span class="k ${kCls(x.id)}">${x.id}</span> `+mark(x.de),'de')}${cell(mark(x.ru),'r ru')}</tr>`).join('')+'</table>';
+  } else {
+    const ids=REIHENFOLGE.filter(id=>lView!=='kern'||BY[id].kreis===1);
+    $('#lernHint').textContent = lView==='nurjoker' ? 'Только каркасы и джокеры — минимальный набор.' : (lView==='kern' ? 'Ядро — '+nK(1)+' блоков, в порядке письма.' : 'Все блоки в порядке письма. Зелёные — только если шеф просит. Розовые строки — показать корректору.');
+    h='<table class="lt">'+ids.map(id=>rowsFor(BY[id], lView==='nurjoker')).join('')+'</table>';
+  }
+  $('#lernBody').innerHTML=h; applyHide();
+}
+function applyHide(){ hideIn('#lernBody', lHide); }
+function hideIn(sel, mode){
+  document.querySelectorAll(sel+' td.de, '+sel+' td.ru').forEach(td=>{
+    const cov = (mode==='ru' && td.classList.contains('ru')) || (mode==='de' && td.classList.contains('de'));
+    td.classList.toggle('cov',cov); td.onclick = cov ? ()=>td.classList.remove('cov') : null; });
+}
+document.querySelectorAll('#lern [data-v]').forEach(c=>c.onclick=()=>{ lView=c.dataset.v; if(lView==='joker') lBlk='alle'; document.querySelectorAll('#lern [data-v]').forEach(x=>x.classList.toggle('on',x===c)); renderLern(); });
+document.querySelectorAll('#lern [data-h]').forEach(c=>c.onclick=()=>{ lHide=c.dataset.h; document.querySelectorAll('#lern [data-h]').forEach(x=>x.classList.toggle('on',x===c)); applyHide(); });
+
+/* ---------- ОБРАЗЦЫ ---------- */
+let mSel='J', mHide='none';
+function renderMuster(){
+  $('#musterChips').innerHTML = MUSTER.map(m=>`<button class="chip ${m.id===mSel?'on':''}" data-m="${m.id}">${esc(m.kurz)}</button>`).join(' ');
+  $('#musterChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{mSel=c.dataset.m; renderMuster();});
+  const m=MUSTER.find(x=>x.id===mSel);
+  const used=[...new Set(m.saetze.map(x=>x.id))];
+  const words=wc(m.saetze.map(x=>x.de).join(' '));
+  $('#musterHead').innerHTML = `<div class="lead"><p><b>${esc(m.titel)}</b>${m.pct?` · ${m.pct} % · ${m.count} заданий`:''}</p>
+    <p class="hint" style="margin-bottom:6px">${esc(m.ru)}</p>
+    <div style="margin-bottom:${m.recipe?'8px':'0'}">блоки: ${used.map(id=>`<span class="k ${kCls(id)}">${id}</span>`).join(' ')} <span class="lbl">· ≈ ${words} слов · ≈ ${Math.ceil(words/7.5)} строк бланка (≈ 7–8 слов в строке — проверь от руки)</span></div>
+    ${m.recipe?`<div class="recipe">${m.recipe.map(r=>`<span class="rc">${esc(r)}</span>`).join('')}</div>`:''}
+    ${m.traps?`<div class="falle"><div class="ftitle">ЛОВУШКИ</div><div class="ftext">${esc(m.traps)}</div></div>`:''}</div>`;
+  $('#musterBody').innerHTML = '<table class="lt">'+m.saetze.map(x=>`<tr><td class="de"><span class="k ${kCls(x.id)}">${x.id}</span> ${mark(x.de)}</td><td class="r ru">${mark(x.ru)}</td></tr>`).join('')+'</table>';
+  hideIn('#musterBody', mHide);
+}
+document.querySelectorAll('#muster [data-mh]').forEach(c=>c.onclick=()=>{ mHide=c.dataset.mh; document.querySelectorAll('#muster [data-mh]').forEach(x=>x.classList.toggle('on',x===c)); hideIn('#musterBody', mHide); });
+
+$('#verTag').textContent = 'v'+DATA_VERSION;
+$('#verNote').textContent = 'v'+DATA_VERSION+' · '+D.meta.updated;
+$('#ketteStart').innerHTML = ketteHTML();
+$('#orderStart').innerHTML = orderHTML();
+$('#szenStart').innerHTML = szenHTML();
+$('#tagLegend').innerHTML = legendHTML();
+renderLern(); renderMuster();
+buildFilter(); renderCards(); start1(); start2(); renderCheat();
+if('serviceWorker' in navigator && location.protocol==='https:'){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
